@@ -138,3 +138,26 @@ insert into especialidades (nombre) values ('Pediatría');
 -- values (1, 'Dr. Juan Pérez', 'LIC12345', '555-1234'),
 --        (2, 'Dra. María López', 'LIC67890', '555-5678'),
 --       (3, 'Dr. Carlos Gómez', 'LIC54321', '555-9876');
+
+INSERT INTO usuarios (id, username, password, rol_id) VALUES
+(1, 'admin',     '$2y$12$iY9QflD1FK32bydfYBXEdeGa0BMV/6giPlFWozwpbKdciw0jIJB62', 1),
+(2, 'medico',    '$2y$12$iY9QflD1FK32bydfYBXEdeGa0BMV/6giPlFWozwpbKdciw0jIJB62', 2),
+(3, 'paciente',  '$2y$12$iY9QflD1FK32bydfYBXEdeGa0BMV/6giPlFWozwpbKdciw0jIJB62', 3),
+(4, 'paciente2', '$2y$12$iY9QflD1FK32bydfYBXEdeGa0BMV/6giPlFWozwpbKdciw0jIJB62', 3);
+
+INSERT INTO administradores (id, usuario_id, nombre_completo) VALUES
+(1, 1, 'Admin de Prueba');
+
+INSERT INTO medicos (id, usuario_id, especialidad_id, nombre_completo, licencia, telefono) VALUES
+(1, 2, 1, 'Medico de Prueba', 'LIC-001', '8888-0001');
+
+INSERT INTO pacientes (id, usuario_id, cedula, nombre_completo, fecha_nacimiento, telefono) VALUES
+(1, 3, '1-1111-1111', 'Paciente Uno', '2000-01-15', '8888-0002'),
+(2, 4, '2-2222-2222', 'Paciente Dos', '1995-06-20', '8888-0003');
+
+INSERT INTO citas (paciente_id, medico_id, fecha_hora, estado, motivo) VALUES
+(1, 1, NOW() + INTERVAL 5 DAY,   'Programada', 'Control general'),
+(2, 1, NOW() + INTERVAL 10 HOUR, 'Programada', 'Cita a menos de 24 horas'),
+(1, 1, NOW() - INTERVAL 1 DAY,   'Programada', 'Pendiente de marcar atendida'),
+(1, 1, NOW() - INTERVAL 10 DAY,  'Completada', 'Chequeo anterior'),
+(2, 1, NOW() - INTERVAL 5 DAY,   'Cancelada',  NULL);
