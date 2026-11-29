@@ -76,16 +76,26 @@ CREATE PROCEDURE sp_crear_cita(
 )
 BEGIN
     DECLARE v_existe INT;
+    DECLARE v_existe_paciente INT;
 
     -- Verificar que el médico no tenga otra cita en esa hora exacta
-    SELECT COUNT(*) INTO v_existe 
-    FROM citas 
-    WHERE medico_id = p_medico_id 
-      AND fecha_hora = p_fecha_hora 
-      AND estado = 'Programada';
+    SELECT COUNT(*) INTO v_existe
+    FROM citas
+    WHERE medico_id = p_medico_id
+        AND fecha_hora = p_fecha_hora
+        AND estado = 'Programada';
+
+    -- Verificar que el paciente no tenga otra cita en esa hora exacta
+    SELECT COUNT(*) INTO v_existe_paciente
+    FROM citas
+    WHERE paciente_id = p_paciente_id
+        AND fecha_hora = p_fecha_hora
+        AND estado = 'Programada';
 
     IF v_existe > 0 THEN
         SET p_resultado = 'Error: El médico ya tiene una cita en ese horario.';
+    ELSEIF v_existe_paciente > 0 THEN
+        SET p_resultado = 'Error: El paciente ya tiene una cita en ese horario.';
     ELSE
         INSERT INTO citas (paciente_id, medico_id, fecha_hora, motivo)
         VALUES (p_paciente_id, p_medico_id, p_fecha_hora, p_motivo);

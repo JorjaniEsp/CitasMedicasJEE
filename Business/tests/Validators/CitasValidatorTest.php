@@ -46,6 +46,8 @@ final class CitasValidatorTest extends TestCase
             'impossible date' => ['fecha_hora', '2026-02-30 10:00:00'],
             'non-text reason' => ['motivo', 123],
             'unsupported field' => ['id', 1],
+            'past date' => ['fecha_hora', '2020-01-01 10:00:00'],
+            'reason too long' => ['motivo', str_repeat('a', 501)],
         ];
     }
 
@@ -94,7 +96,7 @@ final class CitasValidatorTest extends TestCase
         return [
             'paciente_id' => 1,
             'medico_id' => 2,
-            'fecha_hora' => '2026-10-15 10:00:00',
+            'fecha_hora' => '2030-10-15 10:00:00', 
             'motivo' => 'Consulta general',
         ];
     }

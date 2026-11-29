@@ -86,15 +86,35 @@ class Citas
             return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
         }
 
+        if($cita->estado !== 'Programada'){
+            return $this->json( $response,
+                ['error' => $cita->estado === 'Cancelada' ?
+                    'No se puede modificar una cita cancelada.' : 'No se puede modificar una cita que ya fue completada.' 
+                ]
+                , 409);
+        }
+
         $data = $request->getParsedBody();
         $data = is_array($data) ? $data : [];
         $changes = array_intersect_key($data, array_flip(['paciente_id', 'medico_id', 'fecha_hora', 'motivo']));
 
         $updatedDoctorId = $changes['medico_id'] ?? $cita->medico_id;
         $updatedDateTime = $changes['fecha_hora'] ?? $cita->fecha_hora;
+        $updatePacienteId  = $changes['paciente_id'] ?? $cita->paciente_id;
+
         if (
-            $cita->estado === 'Programada'
-            && CitasModel::query()
+            CitasModel::query()
+                ->where('paciente_id', $updatePacienteId)
+                ->where('fecha_hora', $updatedDateTime)
+                ->where('estado', 'Programada')
+                ->where('id', '<>', $cita->id)
+                ->exists()
+        ) {
+            return $this->json($response, ['error' => 'El paciente ya tiene una cita programada en ese horario.'], 409);
+        }
+
+        if(
+            CitasModel::query()
                 ->where('medico_id', $updatedDoctorId)
                 ->where('fecha_hora', $updatedDateTime)
                 ->where('estado', 'Programada')

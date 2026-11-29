@@ -34,10 +34,14 @@ final class CitasValidator
 
         if (!$this->isValidDateTime($data['fecha_hora'] ?? null)) {
             $errors['fecha_hora'] = 'Debe tener el formato Y-m-d H:i:s.';
+        } elseif ($this->esFechaPasada($data['fecha_hora'])){
+            $errors['fecha_hora'] = 'La fecha y hora no pueden estar en el pasado.';
         }
 
         if (array_key_exists('motivo', $data) && $data['motivo'] !== null && !is_string($data['motivo'])) {
             $errors['motivo'] = 'El motivo debe ser texto o null.';
+        } elseif( is_string($data['motivo'] ?? null) && mb_strlen($data['motivo']) > 500 ) {
+            $errors['motivo'] = 'El motivo no puede superar los 500 caracteres.';
         }
 
         return $errors;
@@ -69,13 +73,24 @@ final class CitasValidator
 
         if (array_key_exists('fecha_hora', $data) && !$this->isValidDateTime($data['fecha_hora'])) {
             $errors['fecha_hora'] = 'Debe tener el formato Y-m-d H:i:s.';
+        } elseif (array_key_exists('fecha_hora', $data) && $this->esFechaPasada($data['fecha_hora'])) {
+            $errors['fecha_hora'] = 'La fecha y hora no pueden estar en el pasado.';
         }
 
         if (array_key_exists('motivo', $data) && $data['motivo'] !== null && !is_string($data['motivo'])) {
             $errors['motivo'] = 'El motivo debe ser texto o null.';
+        } elseif( is_string($data['motivo'] ?? null) && mb_strlen($data['motivo']) > 500 ) {
+            $errors['motivo'] = 'El motivo no puede superar los 500 caracteres.';
         }
 
         return $errors;
+    }
+
+    private function esFechaPasada(string $valor): bool {
+        $zona = new \DateTimeZone('America/Costa_Rica');
+        $ahora = new \DateTimeImmutable('now', $zona);
+        $fecha = \DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', trim($valor), $zona);
+        return $fecha < $ahora;
     }
 
     private function isValidDateTime(mixed $value): bool
