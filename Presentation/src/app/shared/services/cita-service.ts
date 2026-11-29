@@ -69,4 +69,8 @@ export class CitaService {
     cargarListas(): void {
         this.listas.set({});
     }
+
+    cancelar(id: number) {
+        return this.http.patch(`${_SERVIDOR}/citas/cancel/${id}`, {});
+    }
 }

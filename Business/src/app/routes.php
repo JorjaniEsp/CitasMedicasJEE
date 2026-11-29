@@ -37,5 +37,6 @@ $app->group('/api', function(RouteCollectorProxy $api) {
 
         $endpoint->patch('/estado/{id}', Citas::class . ':updateEstado')->add(new RoleMiddleware([1, 2]));
         $endpoint->delete('/{id}', Citas::class . ':delete')->add(new RoleMiddleware([1]));
+        $endpoint->patch('/cancel/{id}', Citas::class . ':cancel')->add(new RoleMiddleware([1, 3]));
     });
 });

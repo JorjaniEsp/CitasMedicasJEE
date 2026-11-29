@@ -294,6 +294,20 @@ class Citas
         return $this->json($response, ['message' => 'Cita eliminada.'], 200);
     }
 
+    public function cancel(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+        $cita = CitasModel::find($args['id']);
+        if ($cita === null) {
+            return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
+        }
+        if ($cita->estado !== 'Programada') {
+            return $this->json($response, ['error' => 'Solo se pueden cancelar citas programadas.'], 409);
+        }
+        $cita->estado = 'Cancelada';
+        $cita->save();
+        return $this->json($response, ['data' => $cita->toArray()], 200);
+    }
+
     private function json(Response $response, array $payload, int $status): Response
     {
         $response->getBody()->write(json_encode(

@@ -112,6 +112,14 @@ final class CitasValidatorTest extends TestCase
         ];
     }
 
+    public function testValidatesCancellationNotice(): void {
+        $enDiezHoras = (new \DateTimeImmutable('+10 hours', new \DateTimeZone('America/Costa_Rica')))
+            ->format('Y-m-d H:i:s');
+
+        self::assertArrayHasKey('fecha_hora', $this->validator->validateCancelacion($enDiezHoras, 24));
+        self::assertSame([], $this->validator->validateCancelacion($enDiezHoras, 2));
+    }
+
     public function testValidatesStatusChange(): void {
         self::assertSame([], $this->validator->validateEstado(['estado' => 'Completada']));
         self::assertArrayHasKey('estado', $this->validator->validateEstado(['estado' => 'Programada']));

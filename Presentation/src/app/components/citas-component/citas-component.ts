@@ -35,10 +35,7 @@ export class CitasComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
 
   protected readonly esPaciente = computed(() => this.auth.userActualS().rol_id === Roles.Paciente);
-  protected readonly columnas = computed(() => {
-    const base = ['id', 'fecha_hora', 'paciente_nombre', 'medico_nombre', 'estado', 'motivo'];
-    return this.esPaciente() ? base : [...base, 'acciones'];
-  }); 
+  protected readonly columnas = ['id', 'fecha_hora', 'paciente_nombre', 'medico_nombre', 'estado', 'motivo', 'acciones'];
   
   protected readonly estados = ['Programada', 'Completada', 'Cancelada'];
   protected readonly filtro = signal<FiltroCitas>({ ...FILTRO_VACIO });
@@ -102,13 +99,22 @@ export class CitasComponent implements OnInit {
     this.ejecutar(this.srv.completar(cita.id), 'Cita marcada como atendida');
   }
 
+  protected cancelar(cita: CitaModel): void {
+    this.confirmar(`¿Cancelar la cita ${cita.id}?`, 'Sí, cancelar',
+      () => this.ejecutar(this.srv.cancelar(cita.id), 'Cita cancelada'));
+  }
+
   protected eliminar(cita: CitaModel): void {
+    this.confirmar(`¿Eliminar la cita ${cita.id}?`, 'Eliminar',
+      () => this.ejecutar(this.srv.eliminar(cita.id), 'Cita eliminada'));
+  }
+
+  private confirmar(texto: string, textoAceptar: string, accion: () => void): void {
     this.dialog.open(DialogoGeneral, {
-      data: { icono: 'warning', texto: `¿Eliminar la cita ${cita.id}?`,
-        textoAceptar: 'Eliminar', textoCancelar: 'Volver' }
+      data: { icono: 'warning', texto, textoAceptar, textoCancelar: 'Volver' }
     }).afterClosed().subscribe((confirmado) => {
       if (confirmado === true) {
-        this.ejecutar(this.srv.eliminar(cita.id), 'Cita eliminada');
+        accion();
       }
     });
   }

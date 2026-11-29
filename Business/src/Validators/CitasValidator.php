@@ -142,4 +142,13 @@ final class CitasValidator
             && ($dateErrors === false || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0))
             && $parsedDateTime->format('Y-m-d H:i:s') === $dateTime;
     }
+
+    public function validateCancelacion(string $fechaHora, int $horasMinimas): array {
+        $zona = new \DateTimeZone('America/Costa_Rica');
+        $limite = (new \DateTimeImmutable('now', $zona))->modify("+{$horasMinimas} hours");
+        if (new \DateTimeImmutable($fechaHora, $zona) < $limite) {
+            return ['fecha_hora' => "Solo puede cancelar con al menos {$horasMinimas} horas de anticipación."];
+        }
+        return [];
+    }
 }

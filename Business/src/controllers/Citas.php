@@ -233,6 +233,43 @@ final class Citas
             return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
         }
     }
+    
+    public function cancel(Request $request, Response $response, array $args): Response {
+        $validator = new CitasValidator();
+        $errors = $validator->validateId($args['id']);
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 422);
+        }
+        $id = (int) $args['id'];
+
+        try {
+            $service = $this->container->get(DataService::class);
+            $consulta = $service->get('citas/' . $id);
+            if ($consulta->getStatusCode() !== 200) {
+                return $this->proxyResponse($response, $consulta);
+            }
+            $cita = json_decode((string) $consulta->getBody(), true)['data'];
+
+            if ((int) $request->getAttribute('token')['rol_id'] === 3) {
+                if (!$this->esDueno($request, 'paciente_id', $cita['paciente_id'])) {
+                    return $this->json($response, ['error' => 'Esta cita no le corresponde.'], 403);
+                }
+                $horas = $this->container->get('config')->citas_horas_min_cancelacion;
+                $errors = $cita['estado'] === 'Programada'
+                    ? $validator->validateCancelacion($cita['fecha_hora'], $horas)
+                    : [];
+                if ($errors !== []) {
+                    return $this->json($response, ['errors' => $errors], 409);
+                }
+            }
+
+            return $this->proxyResponse($response, $service->patch('citas/cancel/' . $id, '{}'));
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
 
     private function json(Response $response, array $payload, int $status): Response
     {
