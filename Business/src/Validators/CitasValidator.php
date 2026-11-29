@@ -86,6 +86,34 @@ final class CitasValidator
         return $errors;
     }
 
+    public function validateFilters(array $params): array {
+        $errors = [];
+
+        $estado = $params['estado'] ?? '';
+        if ($estado !== '' && !in_array($estado, ['Programada', 'Completada', 'Cancelada'], true)) {
+            $errors['estado'] = 'El estado no es válido.';
+        }
+
+        foreach (['medico_id', 'paciente_id'] as $field) {
+            if (($params[$field] ?? '') !== '') {
+                $errors += $this->validateId($params[$field], $field);
+            }
+        }
+
+        foreach (['fecha_desde', 'fecha_hasta'] as $field) {
+            $value = $params[$field] ?? '';
+            if ($value === '') {
+                continue;
+            }
+            $date = is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
+            if ($date === false || $date->format('Y-m-d') !== $value) {
+                $errors[$field] = 'Debe tener el formato Y-m-d.';
+            }
+        }
+
+        return $errors;
+    }
+
     private function esFechaPasada(string $valor): bool {
         $zona = new \DateTimeZone('America/Costa_Rica');
         $ahora = new \DateTimeImmutable('now', $zona);

@@ -28,9 +28,11 @@ $app->group('/api', function(RouteCollectorProxy $api) {
     })->add(new RoleMiddleware([1]));
 
     $api->group('/citas', function(RouteCollectorProxy $endpoint) {
-        $endpoint->get('/paciente/{id}', Citas::class . ':readPaciente');
-        $endpoint->get('/medico/{id}', Citas::class . ':readMedico');
+        $endpoint->get('/paciente/{id}', Citas::class . ':readPaciente')->add(new RoleMiddleware([1, 3]));
+        $endpoint->get('/medico/{id}', Citas::class . ':readMedico')->add(new RoleMiddleware([1, 2]));
         $endpoint->post('', Citas::class . ':create')->add(new RoleMiddleware([1]));
         $endpoint->put('/{id}', Citas::class . ':update')->add(new RoleMiddleware([1]));
+        $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter')->add(new RoleMiddleware([1]));
+        $endpoint->get('/mis-citas', Citas::class . ':misCitas')->add(new RoleMiddleware([2, 3]));
     });
 });

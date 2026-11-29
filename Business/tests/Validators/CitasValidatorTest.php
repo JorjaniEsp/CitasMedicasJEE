@@ -61,27 +61,23 @@ final class CitasValidatorTest extends TestCase
         self::assertArrayHasKey('body', $this->validator->validateUpdate([]));
     }
 
-    public function testRejectsAnUpdateWithOnlyUnsupportedFields(): void
-    {
+    public function testRejectsAnUpdateWithOnlyUnsupportedFields(): void {
         $errors = $this->validator->validateUpdate(['id' => 5]);
 
         self::assertArrayHasKey('id', $errors);
         self::assertArrayHasKey('body', $errors);
     }
 
-    public function testAcceptsAValidPositiveId(): void
-    {
+    public function testAcceptsAValidPositiveId(): void {
         self::assertSame([], $this->validator->validateId('42', 'paciente_id'));
     }
 
     #[DataProvider('invalidIdProvider')]
-    public function testRejectsInvalidIds(mixed $id): void
-    {
+    public function testRejectsInvalidIds(mixed $id): void {
         self::assertArrayHasKey('id', $this->validator->validateId($id));
     }
 
-    public static function invalidIdProvider(): array
-    {
+    public static function invalidIdProvider(): array {
         return [
             'zero' => [0],
             'negative' => [-1],
@@ -90,6 +86,31 @@ final class CitasValidatorTest extends TestCase
             'missing' => [null],
         ];
     }
+
+    public function testAcceptsValidFilters(): void {
+        self::assertSame([], $this->validator->validateFilters([
+            'estado' => 'Programada',
+            'medico_id' => '1',
+            'paciente_id' => '1',
+            'fecha_desde' => '2030-01-01',
+            'fecha_hasta' => '2030-12-31',
+        ]));
+    }
+
+    #[DataProvider('invalidFilterProvider')]
+    public function testRejectsInvalidFilters(string $field, mixed $value): void {
+        self::assertArrayHasKey($field, $this->validator->validateFilters([$field => $value]));
+    }
+
+public static function invalidFilterProvider(): array {
+    return [
+        'unknown status' => ['estado', 'Otra'],
+        'invalid doctor' => ['medico_id', 'abc'],
+        'invalid patient' => ['paciente_id', 0],
+        'invalid start date' => ['fecha_desde', '2030-02-30'],
+        'invalid end date' => ['fecha_hasta', '30/12/2030'],
+    ];
+}
 
     private function validAppointment(): array
     {

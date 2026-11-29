@@ -9,6 +9,8 @@ use App\Models\CitasModel;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use App\Models\Medico as MedicoModel;
+use App\Models\PacienteModel;
 
 class Citas
 {
@@ -145,6 +147,100 @@ class Citas
         return (int) ($exception->errorInfo[1] ?? 0) === 1062;
     }
 
+    public function filter(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+
+        
+        $offset = filter_var($args['offset'] ?? 0, FILTER_VALIDATE_INT);
+        $limit = filter_var($args['limit'] ?? 20, FILTER_VALIDATE_INT);
+
+        if ($offset === false || $offset < 0 || $limit === false || $limit < 1 || $limit > 100) {
+            return $this->json($response,
+                ['error' => 'El offset debe ser mayor o igual a 0 y el límite deber estar entre 1 y 100'],
+                422);
+        }
+
+        $params = $request->getQueryParams();
+        $estado = trim((string) ($params['estado'] ?? ''));
+        $medicoId = trim((string) ($params['medico_id'] ?? ''));
+        $pacienteId = trim((string) ($params['paciente_id'] ?? ''));
+        $desde = trim((string) ($params['fecha_desde'] ?? ''));
+        $hasta = trim((string) ($params['fecha_hasta'] ?? ''));
+
+        $query = $this->consultaCitas();
+
+        if ($estado !== '') {
+            $query->where('citas.estado', $estado);
+        }
+        if ($medicoId !== '') {
+            $query->where('citas.medico_id', $medicoId);
+        }
+        if ($pacienteId !== '') {
+            $query->where('citas.paciente_id', $pacienteId);
+        }
+        if ($desde !== '') {
+            $query->whereDate('citas.fecha_hora', '>=', $desde);
+        }
+        if ($hasta !== '') {
+            $query->whereDate('citas.fecha_hora', '<=', $hasta);
+        }
+
+        $total = (clone $query)->count('citas.id');
+
+        $citas = $query
+            ->orderBy('citas.fecha_hora')
+            ->offset($offset)
+            ->limit($limit)
+            ->get()
+            ->toArray();
+
+        return $this->json($response, [
+            'data' => $citas,
+            'pagination' => ['offset' => $offset, 'limit' => $limit, 'total' => $total],
+        ], 200);
+    }
+
+    public function readUsuario(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+
+        $medicoId = MedicoModel::query()->where('usuario_id', $args['id'])->value('id');
+        $pacienteId = PacienteModel::query()->where('usuario_id', $args['id'])->value('id');
+
+        if ($medicoId === null && $pacienteId === null) {
+            return $this->json($response, ['error' => 'El usuario no es médico ni paciente.'], 404);
+        }
+
+        $query = $this->consultaCitas();
+        if ($medicoId !== null) {
+            $query->where('citas.medico_id', $medicoId);
+        } else {
+            $query->where('citas.paciente_id', $pacienteId);
+        }
+
+        $citas = $query->orderBy('citas.fecha_hora')->get()->toArray();
+
+        return $this->json($response, [
+                'data' => $citas,
+                'medico_id' => $medicoId,
+                'paciente_id' => $pacienteId,
+            ], 200);
+    }
+
+    private function consultaCitas() {
+        return CitasModel::query()
+            ->select([
+                'citas.id',
+                'citas.paciente_id',
+                'pacientes.nombre_completo as paciente_nombre',
+                'citas.medico_id',
+                'medicos.nombre_completo as medico_nombre',
+                'citas.fecha_hora',
+                'citas.estado',
+                'citas.motivo',
+            ])
+            ->join('pacientes', 'citas.paciente_id', '=', 'pacientes.id')
+            ->join('medicos', 'citas.medico_id', '=', 'medicos.id');
+    }
 
     private function json(Response $response, array $payload, int $status): Response
     {

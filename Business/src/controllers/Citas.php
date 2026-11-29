@@ -20,12 +20,12 @@ final class Citas
 
     public function readPaciente(Request $request, Response $response, array $args): Response
     {
-        return $this->readById($response, $args['id'] ?? null, 'paciente_id', 'citas/paciente/');
+        return $this->readById($request, $response, $args['id'] ?? null, 'paciente_id', 'citas/paciente/');
     }
 
     public function readMedico(Request $request, Response $response, array $args): Response
     {
-        return $this->readById($response, $args['id'] ?? null, 'medico_id', 'citas/medico/');
+        return $this->readById($request, $response, $args['id'] ?? null, 'medico_id', 'citas/medico/');
     }
 
     public function create(Request $request, Response $response, array $args): Response
@@ -83,14 +83,16 @@ final class Citas
         }
     }
 
-    private function readById(Response $response, mixed $id, string $field, string $path): Response
-    {
+    private function readById(Request $request, Response $response, mixed $id, string $field, string $path): Response {
         $errors = (new CitasValidator())->validateId($id, $field);
         if ($errors !== []) {
             return $this->json($response, ['errors' => $errors], 422);
         }
 
         try {
+            if (!$this->esDueno($request, $field, $id)) {
+                return $this->json($response, ['error' => 'No tiene permiso para ver estas citas.'], 403);
+            }
             $upstream = $this->container->get(DataService::class)->get($path . rawurlencode((string) $id));
             return $this->proxyResponse($response, $upstream);
         } catch (ConnectException) {
@@ -99,6 +101,19 @@ final class Citas
             return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
         }
     }
+
+    private function esDueno(Request $request, string $field, mixed $id): bool
+{
+    $token = $request->getAttribute('token');
+    if ((int) $token['rol_id'] === 1) {
+        return true;
+    }
+
+    $upstream = $this->container->get(DataService::class)->get('citas/usuario/' . (int) $token['sub']);
+    $usuario = json_decode((string) $upstream->getBody(), true);
+
+    return (int) ($usuario[$field] ?? 0) === (int) $id;
+}
 
     private function readBody(Request $request): string
     {
@@ -133,6 +148,37 @@ final class Citas
         return $response
             ->withHeader('Content-Type', $upstream->getHeaderLine('Content-Type') ?: 'application/json; charset=utf-8')
             ->withStatus($upstream->getStatusCode());
+    }
+
+    public function filter(Request $request, Response $response, array $args): Response {
+        $params = $request->getQueryParams();
+        $errors = (new CitasValidator())->validateFilters($params);
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 422);
+        }
+
+        $path = 'citas/filter/' . rawurlencode($args['offset']) . '/' . rawurlencode($args['limit']);
+
+        try {
+            $upstream = $this->container->get(DataService::class)->get($path, $params);
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
+
+    public function misCitas(Request $request, Response $response, array $args): Response {
+        $usuarioId = (int) $request->getAttribute('token')['sub'];
+        try {
+            $upstream = $this->container->get(DataService::class)->get('citas/usuario/' . $usuarioId);
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
     }
 
     private function json(Response $response, array $payload, int $status): Response

@@ -45,5 +45,8 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->patch('/cancel/{id}', Citas::class . ':cancel'); //cancelar cita
         $endpoint->patch('/estado/{id}', Citas::class . ':updateEstado'); //actualizar estado de la cita
         $endpoint->delete('/{id}', Citas::class . ':delete');
+        
+        $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter');
+        $endpoint->get('/usuario/{id}', Citas::class . ':readUsuario');
     });
 });
