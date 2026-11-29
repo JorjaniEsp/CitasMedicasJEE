@@ -39,4 +39,12 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Citas::class . ':delete')->add(new RoleMiddleware([1]));
         $endpoint->patch('/cancel/{id}', Citas::class . ':cancel')->add(new RoleMiddleware([1, 3]));
     });
+
+    $api->group('/administradores', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/{id:[0-9]+}]', Administrador::class . ':read');
+        $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');
+        $endpoint->post('', Administrador::class . ':create');
+        $endpoint->put('/{id:[0-9]+}', Administrador::class . ':update');
+        $endpoint->delete('/{id:[0-9]+}', Administrador::class . ':delete');
+    })->add(new RoleMiddleware([1]));
 });

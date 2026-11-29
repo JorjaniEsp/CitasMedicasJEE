@@ -50,4 +50,12 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->get('/usuario/{id}', Citas::class . ':readUsuario');
         $endpoint->get('/{id:[0-9]+}', Citas::class . ':readOne');
     });
+
+    $api->group('/administradores', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/{id}]', Administrador::class . ':read');
+        $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');
+        $endpoint->post('', Administrador::class . ':create');
+        $endpoint->put('/{id}', Administrador::class . ':update');
+        $endpoint->delete('/{id}', Administrador::class . ':delete');
+    });
 });
