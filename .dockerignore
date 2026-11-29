@@ -1,0 +1,5 @@
+.git
+mysql/
+**/vendor
+**/node_modules
+**/.angular

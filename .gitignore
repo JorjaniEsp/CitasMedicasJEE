@@ -1,0 +1,10 @@
+mysql/
+
+**/vendor/
+**/RestRequest/
+node_modules/
+
+
+.env
+.env.prod
+db_password.txt
