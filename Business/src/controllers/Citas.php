@@ -103,17 +103,70 @@ final class Citas
     }
 
     private function esDueno(Request $request, string $field, mixed $id): bool
-{
-    $token = $request->getAttribute('token');
-    if ((int) $token['rol_id'] === 1) {
-        return true;
+    {
+        $token = $request->getAttribute('token');
+        if ((int) $token['rol_id'] === 1) {
+            return true;
+        }
+
+        $upstream = $this->container->get(DataService::class)->get('citas/usuario/' . (int) $token['sub']);
+        $usuario = json_decode((string) $upstream->getBody(), true);
+
+        return (int) ($usuario[$field] ?? 0) === (int) $id;
     }
 
-    $upstream = $this->container->get(DataService::class)->get('citas/usuario/' . (int) $token['sub']);
-    $usuario = json_decode((string) $upstream->getBody(), true);
+    public function updateEstado(Request $request, Response $response, array $args): Response
+    {
+        $validator = new CitasValidator();
+        $data = json_decode($this->readBody($request), true);
+        $data = is_array($data) ? $data : [];
+        $errors = $validator->validateId($args['id']) + $validator->validateEstado($data);
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 422);
+        }
 
-    return (int) ($usuario[$field] ?? 0) === (int) $id;
-}
+        $token = $request->getAttribute('token');
+        $esMedico = (int) $token['rol_id'] === 2;
+        if ($esMedico && $data['estado'] !== 'Completada') {
+            return $this->json($response, ['error' => 'El médico solo puede marcar citas como atendidas.'], 403);
+        }
+
+        try {
+            $service = $this->container->get(DataService::class);
+            if ($esMedico) {
+                $consulta = $service->get('citas/' . (int) $args['id']);
+                if ($consulta->getStatusCode() !== 200) {
+                    return $this->proxyResponse($response, $consulta);
+                }
+                $cita = json_decode((string) $consulta->getBody(), true)['data'];
+                if (!$this->esDueno($request, 'medico_id', $cita['medico_id'])) {
+                    return $this->json($response, ['error' => 'Esta cita no le corresponde.'], 403);
+                }
+            }
+            $upstream = $service->patch('citas/estado/' . (int) $args['id'], json_encode(['estado' => $data['estado']]));
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
+
+    public function delete(Request $request, Response $response, array $args): Response
+    {
+        $errors = (new CitasValidator())->validateId($args['id']);
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 422);
+        }
+        try {
+            $upstream = $this->container->get(DataService::class)->delete('citas/' . (int) $args['id']);
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
 
     private function readBody(Request $request): string
     {

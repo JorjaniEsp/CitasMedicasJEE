@@ -102,15 +102,21 @@ final class CitasValidatorTest extends TestCase
         self::assertArrayHasKey($field, $this->validator->validateFilters([$field => $value]));
     }
 
-public static function invalidFilterProvider(): array {
-    return [
-        'unknown status' => ['estado', 'Otra'],
-        'invalid doctor' => ['medico_id', 'abc'],
-        'invalid patient' => ['paciente_id', 0],
-        'invalid start date' => ['fecha_desde', '2030-02-30'],
-        'invalid end date' => ['fecha_hasta', '30/12/2030'],
-    ];
-}
+    public static function invalidFilterProvider(): array {
+        return [
+            'unknown status' => ['estado', 'Otra'],
+            'invalid doctor' => ['medico_id', 'abc'],
+            'invalid patient' => ['paciente_id', 0],
+            'invalid start date' => ['fecha_desde', '2030-02-30'],
+            'invalid end date' => ['fecha_hasta', '30/12/2030'],
+        ];
+    }
+
+    public function testValidatesStatusChange(): void {
+        self::assertSame([], $this->validator->validateEstado(['estado' => 'Completada']));
+        self::assertArrayHasKey('estado', $this->validator->validateEstado(['estado' => 'Programada']));
+        self::assertArrayHasKey('estado', $this->validator->validateEstado([]));
+    }
 
     private function validAppointment(): array
     {

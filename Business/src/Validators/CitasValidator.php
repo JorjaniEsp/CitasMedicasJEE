@@ -86,6 +86,13 @@ final class CitasValidator
         return $errors;
     }
 
+    public function validateEstado(array $data): array {
+        if (!in_array($data['estado'] ?? null, ['Completada', 'Cancelada'], true)) {
+            return ['estado' => 'El estado debe ser Completada o Cancelada.'];
+        }
+        return [];
+    }
+
     public function validateFilters(array $params): array {
         $errors = [];
 

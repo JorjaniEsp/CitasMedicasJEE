@@ -48,5 +48,6 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         
         $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter');
         $endpoint->get('/usuario/{id}', Citas::class . ':readUsuario');
+        $endpoint->get('/{id:[0-9]+}', Citas::class . ':readOne');
     });
 });

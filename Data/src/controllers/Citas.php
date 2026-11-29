@@ -242,6 +242,58 @@ class Citas
             ->join('medicos', 'citas.medico_id', '=', 'medicos.id');
     }
 
+    public function readOne(Request $request, Response $response, array $args): Response
+    {
+        $this->container->get('eloquent');
+        $cita = CitasModel::find($args['id']);
+        if ($cita === null) {
+            return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
+        }
+        return $this->json($response, ['data' => $cita->toArray()], 200);
+    }
+
+    public function updateEstado(Request $request, Response $response, array $args): Response
+    {
+        $this->container->get('eloquent');
+        $cita = CitasModel::find($args['id']);
+        if ($cita === null) {
+            return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
+        }
+        if ($cita->estado !== 'Programada') {
+            return $this->json($response, ['error' => 'Solo las citas programadas pueden cambiar de estado.'], 409);
+        }
+
+        $data = $request->getParsedBody();
+        $estado = (string) ($data['estado'] ?? '');
+        if (!in_array($estado, ['Completada', 'Cancelada'], true)) {
+            return $this->json($response, ['error' => 'El estado no es válido.'], 422);
+        }
+
+        $zona = new \DateTimeZone('America/Costa_Rica');
+        if ($estado === 'Completada'
+            && new \DateTimeImmutable($cita->fecha_hora, $zona) > new \DateTimeImmutable('now', $zona)) {
+            return $this->json($response, ['error' => 'No se puede marcar como atendida antes de su fecha y hora.'], 409);
+        }
+
+        $cita->estado = $estado;
+        $cita->save();
+        return $this->json($response, ['data' => $cita->toArray()], 200);
+    }
+
+    public function delete(Request $request, Response $response, array $args): Response
+    {
+        $this->container->get('eloquent');
+        $cita = CitasModel::find($args['id']);
+        if ($cita === null) {
+            return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
+        }
+        if ($cita->estado !== 'Cancelada') {
+            return $this->json($response, ['error' => 'Solo se pueden eliminar citas canceladas.'], 409);
+        }
+        $cita->delete();
+        return $this->json($response, ['message' => 'Cita eliminada.'], 200);
+    }
+
     private function json(Response $response, array $payload, int $status): Response
     {
         $response->getBody()->write(json_encode(
