@@ -1,1 +1,99 @@
-<p>citas-component works!</p>
+<mat-card appearance="outlined" class="p-4">
+    <mat-card-header>
+        <mat-card-title>{{ esAdmin() ? 'Citas' : 'Mis citas' }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="overflow-x-auto">
+        @if (esAdmin()) {
+        <div class="flex flex-wrap gap-2 mt-3">
+            <mat-form-field>
+            <mat-label>Estado</mat-label>
+            <mat-select [value]="filtro().estado" (selectionChange)="cambiar('estado', $event.value)">
+                <mat-option value="">Todos</mat-option>
+                @for (estado of estados; track estado) {
+                <mat-option [value]="estado">{{ estado }}</mat-option>
+                }
+            </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+            <mat-label>Médico</mat-label>
+            <mat-select [value]="filtro().medico_id" (selectionChange)="cambiar('medico_id', $event.value)">
+                <mat-option value="">Todos</mat-option>
+                @if (srv.medicos.hasValue()) {
+                @for (medico of srv.medicos.value().data; track medico.id) {
+                    <mat-option [value]="medico.id.toString()">{{ medico.nombre_completo }}</mat-option>
+                }
+                }
+            </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+            <mat-label>Paciente</mat-label>
+            <mat-select [value]="filtro().paciente_id" (selectionChange)="cambiar('paciente_id', $event.value)">
+                <mat-option value="">Todos</mat-option>
+                @if (srv.pacientes.hasValue()) {
+                @for (paciente of srv.pacientes.value().data; track paciente.id) {
+                    <mat-option [value]="paciente.id.toString()">{{ paciente.nombre_completo }}</mat-option>
+                }
+                }
+            </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+            <mat-label>Desde</mat-label>
+            <input matInput type="date" #desde [value]="filtro().fecha_desde"
+                (change)="cambiar('fecha_desde', desde.value)">
+            </mat-form-field>
+
+            <mat-form-field>
+            <mat-label>Hasta</mat-label>
+            <input matInput type="date" #hasta [value]="filtro().fecha_hasta"
+                (change)="cambiar('fecha_hasta', hasta.value)">
+            </mat-form-field>
+
+            <button matButton (click)="limpiar()">Limpiar filtros</button>
+        </div>
+        }
+
+        @if (error()) { <p class="text-red-700">{{ error() }}</p> }
+        @if (cargando()) { <p>Cargando...</p> }
+
+        <table mat-table [dataSource]="citas()">
+        <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef>Id</th>
+            <td mat-cell *matCellDef="let cita">{{ cita.id }}</td>
+        </ng-container>
+        <ng-container matColumnDef="fecha_hora">
+            <th mat-header-cell *matHeaderCellDef>Fecha y hora</th>
+            <td mat-cell *matCellDef="let cita">{{ cita.fecha_hora }}</td>
+        </ng-container>
+        <ng-container matColumnDef="paciente_nombre">
+            <th mat-header-cell *matHeaderCellDef>Paciente</th>
+            <td mat-cell *matCellDef="let cita">{{ cita.paciente_nombre }}</td>
+        </ng-container>
+        <ng-container matColumnDef="medico_nombre">
+            <th mat-header-cell *matHeaderCellDef>Médico</th>
+            <td mat-cell *matCellDef="let cita">{{ cita.medico_nombre }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let cita">{{ cita.estado }}</td>
+        </ng-container>
+        <ng-container matColumnDef="motivo">
+            <th mat-header-cell *matHeaderCellDef>Motivo</th>
+            <td mat-cell *matCellDef="let cita">{{ cita.motivo }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas;"></tr>
+        </table>
+
+        @if (!cargando() && !error() && citas().length === 0) { <p>No hay citas.</p> }
+
+        @if (esAdmin()) {
+        <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+            [pageSizeOptions]="[5, 10, 20]" (page)="onPage($event)">
+        </mat-paginator>
+        }
+    </mat-card-content>
+</mat-card>

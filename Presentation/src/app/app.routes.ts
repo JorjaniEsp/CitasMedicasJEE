@@ -26,6 +26,11 @@ export const routes: Routes = [
     { path: '403', loadComponent: () => import ('./components/error403-component/error403-component')
         .then(m => m.Error403Component)
     },
+    { path: 'cita',
+        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico, Roles.Paciente]},
+        loadComponent: () => import('./components/citas-component/citas-component')
+        .then(m => m.CitasComponent)
+    },
     { path: '**', loadComponent: () => import ('./components/error404-component/error404-component')
         .then(m => m.Error404Component)
     },    
