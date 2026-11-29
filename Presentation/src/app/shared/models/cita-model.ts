@@ -21,3 +21,10 @@ export type FiltroCitas = {
     fecha_desde: string;
     fecha_hasta: string;
 };
+
+export interface CitaInput {
+    paciente_id: number;
+    medico_id: number;
+    fecha_hora: string;
+    motivo: string | null;
+}

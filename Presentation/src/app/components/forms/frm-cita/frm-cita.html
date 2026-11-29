@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+<mat-dialog-content>
+    <form id="frmCita" [formRoot]="frm" class="grid gap-4 py-2">
+        <mat-form-field appearance="outline">
+        <mat-label>Paciente</mat-label>
+        <select matNativeControl [formField]="frm.paciente_id">
+            <option value=""></option>
+            @if (srv.pacientes.hasValue()) {
+            @for (p of srv.pacientes.value().data; track p.id) {
+                <option [value]="p.id.toString()">{{ p.nombre_completo }}</option>
+            }
+            }
+        </select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+        <mat-label>Médico</mat-label>
+        <select matNativeControl [formField]="frm.medico_id">
+            <option value=""></option>
+            @if (srv.medicos.hasValue()) {
+            @for (m of srv.medicos.value().data; track m.id) {
+                <option [value]="m.id.toString()">{{ m.nombre_completo }}</option>
+            }
+            }
+        </select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+        <mat-label>Fecha y hora</mat-label>
+        <input matInput type="datetime-local" [formField]="frm.fecha_hora">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+        <mat-label>Motivo (opcional)</mat-label>
+        <textarea matInput [formField]="frm.motivo"></textarea>
+        </mat-form-field>
+    </form>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="submit" form="frmCita" [disabled]="frm().invalid()">Guardar</button>
+</mat-dialog-actions>

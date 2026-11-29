@@ -7,10 +7,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
-import { FiltroCitas } from '../../shared/models/cita-model';
 import { Roles } from '../../shared/models/roles';
 import { AuthService } from '../../shared/services/auth.service';
 import { CitaService } from '../../shared/services/cita-service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { Observable } from 'rxjs';
+import { CitaInput, CitaModel, FiltroCitas } from '../../shared/models/cita-model';import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmCita } from '../forms/frm-cita/frm-cita';
 
 const FILTRO_VACIO: FiltroCitas = {
   estado: '', medico_id: '', paciente_id: '', fecha_desde: '', fecha_hasta: ''
@@ -18,7 +22,7 @@ const FILTRO_VACIO: FiltroCitas = {
 
 @Component({
   imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule,
-    MatPaginatorModule, MatSelectModule, MatTableModule],
+    MatPaginatorModule, MatSelectModule, MatTableModule, MatIconModule],
   selector: 'app-citas-component',
   styleUrl: './citas-component.css',
   templateUrl: './citas-component.html',
@@ -28,7 +32,14 @@ export class CitasComponent implements OnInit {
   protected readonly srv = inject(CitaService);
 
   protected readonly esAdmin = computed(() => this.auth.userActualS().rol_id === Roles.Admin);
-  protected readonly columnas = ['id', 'fecha_hora', 'paciente_nombre', 'medico_nombre', 'estado', 'motivo'];
+  private readonly dialog = inject(MatDialog);
+
+  protected readonly esPaciente = computed(() => this.auth.userActualS().rol_id === Roles.Paciente);
+  protected readonly columnas = computed(() => {
+    const base = ['id', 'fecha_hora', 'paciente_nombre', 'medico_nombre', 'estado', 'motivo'];
+    return this.esPaciente() ? base : [...base, 'acciones'];
+  }); 
+  
   protected readonly estados = ['Programada', 'Completada', 'Cancelada'];
   protected readonly filtro = signal<FiltroCitas>({ ...FILTRO_VACIO });
   protected readonly pageIndex = signal(0);
@@ -76,5 +87,48 @@ export class CitasComponent implements OnInit {
   private aplicar(): void {
     this.pageIndex.set(0);
     this.srv.filtrar(this.filtro());
+  }
+
+    protected abrirFormulario(cita?: CitaModel): void {
+    this.dialog.open(FrmCita, { width: '35rem', data: { cita }, disableClose: true })
+      .afterClosed().subscribe((datos?: CitaInput) => {
+        if (datos) {
+          this.ejecutar(this.srv.guardar(datos, cita?.id), cita ? 'Cita actualizada' : 'Cita creada');
+        }
+      });
+  }
+
+  protected completar(cita: CitaModel): void {
+    this.ejecutar(this.srv.completar(cita.id), 'Cita marcada como atendida');
+  }
+
+  protected eliminar(cita: CitaModel): void {
+    this.dialog.open(DialogoGeneral, {
+      data: { icono: 'warning', texto: `¿Eliminar la cita ${cita.id}?`,
+        textoAceptar: 'Eliminar', textoCancelar: 'Volver' }
+    }).afterClosed().subscribe((confirmado) => {
+      if (confirmado === true) {
+        this.ejecutar(this.srv.eliminar(cita.id), 'Cita eliminada');
+      }
+    });
+  }
+
+  private ejecutar(peticion: Observable<unknown>, mensaje: string): void {
+    peticion.subscribe({
+      next: () => {
+        this.recurso().reload();
+        this.avisar('check', mensaje);
+      },
+      error: (fallo: HttpErrorResponse) => {
+        const errores = fallo.error?.errors;
+        this.avisar('error', errores
+          ? Object.values(errores).join(' ')
+          : fallo.error?.error ?? 'No se pudo completar la operación.');
+      },
+    });
+  }
+
+  private avisar(icono: string, texto: string): void {
+    this.dialog.open(DialogoGeneral, { data: { icono, texto, textoAceptar: 'Aceptar' } });
   }
 }

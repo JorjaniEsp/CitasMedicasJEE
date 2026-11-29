@@ -1,6 +1,6 @@
-import { Injectable, signal } from '@angular/core';
-import { httpResource } from '@angular/common/http';
-import { CitaModel, FiltroCitas, OpcionPersona } from '../models/cita-model';
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { CitaInput, CitaModel, FiltroCitas, OpcionPersona } from '../models/cita-model';
 import { environment } from '../../../environments/environment';
 
 const _SERVIDOR = environment.servidor;
@@ -16,6 +16,22 @@ export class CitaService {
     private readonly pagina = signal({ offset: 0, limit: 5 });
     private readonly propias = signal<object | null>(null);
     private readonly listas = signal<object | null>(null);
+
+    private readonly http = inject(HttpClient);
+
+    guardar(datos: CitaInput, id?: number) {
+        return id === undefined
+        ? this.http.post(`${_SERVIDOR}/citas`, datos)
+        : this.http.put(`${_SERVIDOR}/citas/${id}`, datos);
+    }
+
+    completar(id: number) {
+        return this.http.patch(`${_SERVIDOR}/citas/estado/${id}`, { estado: 'Completada' });
+    }
+
+    eliminar(id: number) {
+        return this.http.delete(`${_SERVIDOR}/citas/${id}`);
+    }
 
     readonly citas = httpResource<RespuestaCitas>(() => {
         const parametros = this.parametros();

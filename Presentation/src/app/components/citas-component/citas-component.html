@@ -55,6 +55,10 @@
         </div>
         }
 
+        @if (esAdmin()) {
+            <button matButton="filled" (click)="abrirFormulario()">Nueva cita</button>
+        }
+
         @if (error()) { <p class="text-red-700">{{ error() }}</p> }
         @if (cargando()) { <p>Cargando...</p> }
 
@@ -84,8 +88,23 @@
             <td mat-cell *matCellDef="let cita">{{ cita.motivo }}</td>
         </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-        <tr mat-row *matRowDef="let fila; columns: columnas;"></tr>
+        <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let cita">
+            @if (cita.estado === 'Programada') {
+                @if (esAdmin()) {
+                <button matIconButton title="Modificar" (click)="abrirFormulario(cita)"><mat-icon>edit</mat-icon></button>
+                }
+                <button matIconButton title="Marcar como atendida" (click)="completar(cita)"><mat-icon>check_circle</mat-icon></button>
+            }
+            @if (esAdmin() && cita.estado === 'Cancelada') {
+                <button matIconButton title="Eliminar" (click)="eliminar(cita)"><mat-icon>delete</mat-icon></button>
+            }
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas();"></tr>
         </table>
 
         @if (!cargando() && !error() && citas().length === 0) { <p>No hay citas.</p> }
