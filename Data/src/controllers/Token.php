@@ -25,6 +25,7 @@ class Tokens {
             ->withHeader('Content-Type', 'application/json; charset=utf-8')
             ->withStatus($valid ? 200 : 401);
     }
+    
     public function updateTokenRef(string $id, string $tkRef): void {
         $this->container->get('eloquent');
         $user = User::find($id);
@@ -32,8 +33,3 @@ class Tokens {
         $user->save();
     }
 }
-       /*  $user->tkRef =  trim((string) ($data['tkRef'] ?? ''));
-        $user->save();
-        return $this->json($response, ['msj' => 'Token refresco modificado'], 200);
-    } 
-}*/ 

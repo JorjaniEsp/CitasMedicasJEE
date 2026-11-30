@@ -37,12 +37,7 @@ export class FrmLogin {
   {
     submission: {
       action: async () => {
-      //action: async f => {
-
-       //  console.log(f().value());
         this.login(this.objLogin());
-        //this.dialogRef.close(this.objLogin());
-
       }
     }
   }
@@ -51,7 +46,6 @@ login(datos : LoginForm) {
      this.srvAuth.login(datos)
       .subscribe({
         next: (res) => {
-          // login() emite true si tuvo éxito, o el código de estado HTTP si falló
           if (res === true) {
             this.dialogRef.close();
             this.router.navigate(['/home']);

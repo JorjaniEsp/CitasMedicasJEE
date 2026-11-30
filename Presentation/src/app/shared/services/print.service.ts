@@ -4,7 +4,6 @@ import { autoTable, CellInput } from 'jspdf-autotable';
 
 @Service()
 export class PrintService {
-    //print(columna : string[], cuerpo : Array<any>, encabezado : string, guardar? : boolean) {
     print(columnHeaders: string[], rows: CellInput[][], title: string, save = false): void {
         
         const doc = new jsPDF({

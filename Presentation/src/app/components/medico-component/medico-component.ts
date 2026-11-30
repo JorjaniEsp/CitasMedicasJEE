@@ -96,8 +96,7 @@ export class MedicoComponent implements OnInit {
 
         this.mostrarDialogo('Editar Médico', medico!, false, id);
       } else if (respuesta.status() === 'error') {
-        console.error(`No se pudo buscar el médico con ID ${id}:`, respuesta.error());
-        alert('No se pudo cargar el médico');
+        this.dialogos.avisar('error', 'No se pudo cargar el médico');
       }
     });
   }
@@ -179,7 +178,6 @@ export class MedicoComponent implements OnInit {
     this.filtro.nombre = this.objFilter().nombre;
     this.filtro.especialidad = this.objFilter().especialidad;
     this.filtro.cedula = this.objFilter().licencia;
-    // console.log(this.filtro);
     this.filtrarMedicos();
   }
 

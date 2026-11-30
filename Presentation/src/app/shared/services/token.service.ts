@@ -4,7 +4,7 @@ import { IToken } from '../models/interfaces';
 
 @Service()
 export class TokenService {
- private readonly JWT_TOKEN = 'JWT_TOKEN';
+  private readonly JWT_TOKEN = 'JWT_TOKEN';
   private readonly REFRESH_TOKEN = 'REFRESH_TOKEN';
   
   public setToken(token : string) : void {

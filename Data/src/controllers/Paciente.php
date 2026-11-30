@@ -9,9 +9,7 @@ use Psr\Container\ContainerInterface;
 
 class Paciente {
 
-    public function __construct(private ContainerInterface $container) {
-        
-    }
+    public function __construct(private ContainerInterface $container) { }
 
     public function read(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
@@ -175,8 +173,6 @@ class Paciente {
 
             $data = $request->getParsedBody();
             $data = is_array($data) ? $data : [];
-/*             var_dump($data); // Debugging line to inspect the parsed body data
-            die(); // Stop execution for debugging purposes */
 
             if (isset($data['cedula'])) {
                 $cedula = trim((string) $data['cedula']);
@@ -220,6 +216,7 @@ class Paciente {
             return $this->json($response, ['data' => $paciente->toArray()], 200);
         }
     }
+
     public function delete(Request $request, Response $response, array $args): Response {
         
         $eloquent = $this->container->get('eloquent');
@@ -254,6 +251,7 @@ class Paciente {
             return $this->json($response, ['message' => 'Paciente y usuario eliminados exitosamente.'], 200);
         }
     }
+
     private function json(Response $response, array $payload, int $status): Response {
         $response->getBody()->write(json_encode(
             $payload,
