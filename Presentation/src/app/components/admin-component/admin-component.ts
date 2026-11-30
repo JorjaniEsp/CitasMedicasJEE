@@ -12,6 +12,7 @@ import { AdminService } from '../../shared/services/admin-service';
 import { AuthService } from '../../shared/services/auth.service';
 import { DialogoService } from '../../shared/services/dialogo-service';
 import { FrmAdmin } from '../forms/frm-admin/frm-admin';
+import { UsuarioService } from '../../shared/services/usuario-service';
 
 @Component({
   imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule,
@@ -29,6 +30,12 @@ export class AdminComponent implements OnInit {
   protected readonly columnas = ['id', 'nombre_completo', 'username', 'acciones'];
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = signal(5);
+
+  private readonly usuarios = inject(UsuarioService);
+
+  protected resetear(admin: AdminModel): void {
+    this.usuarios.resetearPassword(admin.usuario_id, admin.nombre_completo);
+  }
 
   protected readonly admins = computed(() =>
     this.srv.admins.hasValue() ? this.srv.admins.value().data : []);

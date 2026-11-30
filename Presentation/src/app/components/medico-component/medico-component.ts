@@ -14,6 +14,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { form, FormField } from '@angular/forms/signals';
+import { UsuarioService } from '../../shared/services/usuario-service';
+
+
 type FilterForm = {
   nombre: string;
   especialidad: string;
@@ -43,6 +46,12 @@ export class MedicoComponent implements OnInit {
   private readonly srvPrint = inject(PrintService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
+
+  private readonly srvUsuario = inject(UsuarioService);
+
+  onResetPassw(medico: MedicoModel) {
+    this.srvUsuario.resetearPassword(medico.usuario_id!, medico.nombre_completo);
+  }
 
   // Paginación
   readonly opcionesPagina = [5, 10, 20];
@@ -177,10 +186,6 @@ export class MedicoComponent implements OnInit {
   onDelete(medico: number) {
     // Implementar la lógica para eliminar el cliente
     console.log('Eliminar cliente:', medico);
-  }
-  onResetPassw(medico: number) {
-    // Implementar la lógica para restablecer la contraseña del cliente
-    console.log('Restablecer contraseña del cliente:', medico);
   }
   onPrint(): void {
     const columnas = ['Id', 'Nombre', 'Especialidad', 'Licencia', 'Teléfono'];

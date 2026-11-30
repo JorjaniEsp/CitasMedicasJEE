@@ -11,6 +11,7 @@ import { PacienteInput, PacienteModel } from '../../shared/models/paciente-model
 import { DialogoService } from '../../shared/services/dialogo-service';
 import { PacienteService } from '../../shared/services/paciente-service';
 import { FrmPaciente } from '../forms/frm-paciente/frm-paciente';
+import { UsuarioService } from '../../shared/services/usuario-service';
 
 @Component({
   imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule,
@@ -27,6 +28,12 @@ export class PacienteComponent implements OnInit {
   protected readonly columnas = ['cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono', 'acciones'];
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = signal(5);
+
+  private readonly usuarios = inject(UsuarioService);
+
+  protected resetear(paciente: PacienteModel): void {
+    this.usuarios.resetearPassword(paciente.usuario_id, paciente.nombre_completo);
+  }
 
   protected readonly pacientes = computed(() =>
     this.srv.pacientes.hasValue() ? this.srv.pacientes.value().data : []);

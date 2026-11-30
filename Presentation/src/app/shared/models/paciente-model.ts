@@ -4,6 +4,7 @@ export interface PacienteModel {
     nombre_completo: string;
     fecha_nacimiento: string;
     telefono: string | null;
+    usuario_id: number;
 }
 
 export interface PacienteInput {

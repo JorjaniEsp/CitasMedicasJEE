@@ -36,6 +36,11 @@ export const routes: Routes = [
         loadComponent: () => import('./components/citas-component/citas-component')
         .then(m => m.CitasComponent)
     },
+    { path: 'changePassw',
+        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico, Roles.Paciente]},
+        loadComponent: () => import('./components/forms/frm-cambiar-password/frm-cambiar-password')
+        .then(m => m.FrmCambiarPassword)
+    },
     { path: '**', loadComponent: () => import ('./components/error404-component/error404-component')
         .then(m => m.Error404Component)
     },    

@@ -40,6 +40,7 @@
             <td mat-cell *matCellDef="let paciente" class="whitespace-nowrap">
             <button matIconButton title="Ver detalle" (click)="verDetalle(paciente)"><mat-icon>visibility</mat-icon></button>
             <button matIconButton title="Modificar" (click)="abrirFormulario(paciente)"><mat-icon>edit</mat-icon></button>
+            <button matIconButton title="Restablecer contraseña" (click)="resetear(paciente)"><mat-icon>key</mat-icon></button>
             <button matIconButton title="Eliminar" (click)="eliminar(paciente)"><mat-icon>delete</mat-icon></button>
             </td>
         </ng-container>
