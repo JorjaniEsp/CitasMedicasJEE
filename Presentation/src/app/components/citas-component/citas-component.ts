@@ -40,6 +40,9 @@ export class CitasComponent implements OnInit {
   protected readonly columnas = ['id', 'fecha_hora', 'paciente_nombre', 'medico_nombre', 'estado', 'motivo', 'acciones'];
   
   protected readonly estados = ['Programada', 'Completada', 'Cancelada'];
+  protected etiqueta(estado: string): string {
+    return estado === 'Completada' ? 'Atendida' : estado;
+  }
   protected readonly filtro = signal<FiltroCitas>({ ...FILTRO_VACIO });
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = signal(5);
@@ -50,6 +53,7 @@ export class CitasComponent implements OnInit {
     const recurso = this.recurso();
     return recurso.hasValue() ? recurso.value().data : [];
   });
+
   protected readonly total = computed(() =>
     this.srv.citas.hasValue() ? this.srv.citas.value().pagination?.total ?? 0 : 0);
   protected readonly cargando = computed(() => this.recurso().isLoading());

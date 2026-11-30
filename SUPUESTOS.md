@@ -16,6 +16,7 @@
 - La contraseña nueva o temporal tiene de 8 a 64 caracteres.
 - El admin no puede resetear su propia contraseña; debe usar la opción de cambiarla.
 - En Data, el cambio de contraseña es PATCH /api/usuarios/password/{id}; Business toma el id del token.
+- El estado Completada se muestra en pantalla como "Atendida"; en la base y la API sigue siendo Completada.
 
 
 ## Ajustes a los endpoints de pacientes (RF-04 CA-3)
