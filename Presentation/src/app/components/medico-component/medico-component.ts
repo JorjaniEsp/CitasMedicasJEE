@@ -8,7 +8,7 @@ import { MedicoService } from '../../shared/services/medico-service';
 import { MedicoCreateInput, MedicoModel } from '../../shared/models/medico-model';
 import { FrmMedico } from '../forms/frm-medico/frm-medico';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { DialogoService } from '../../shared/services/dialogo-service';
 import { PrintService } from '../../shared/services/print.service';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -48,6 +48,7 @@ export class MedicoComponent implements OnInit {
   panelFilterState = signal(false);
 
   private readonly srvUsuario = inject(UsuarioService);
+  private readonly dialogos = inject(DialogoService);
 
   onResetPassw(medico: MedicoModel) {
     this.srvUsuario.resetearPassword(medico.usuario_id!, medico.nombre_completo);
@@ -113,56 +114,21 @@ export class MedicoComponent implements OnInit {
     this.pageSize.set(evento.pageSize);
     this.srvMedico.paginar(evento.pageIndex * evento.pageSize, evento.pageSize);
   }
-  private alertar(icono: string, mensaje: string, textoAceptar: string) {
-    this.dialog.open(DialogoGeneral, {
-      width: '30vw',
-      maxWidth: '20rem',
-      data: {
-        icono: icono,
-        texto: mensaje,
-        textoAceptar: textoAceptar
+
+  public mostrarDialogo(titulo: string, datos?: MedicoModel, info?: boolean, id?: number) {
+    this.dialog.open<FrmMedico, unknown, MedicoCreateInput | false | undefined>(FrmMedico, {
+      width: '50vw',
+      maxWidth: '35rem',
+      data: { title: titulo, data: datos, info },
+      disableClose: true
+    }).afterClosed().subscribe((medico) => {
+      if (medico) {
+        this.dialogos.ejecutar(this.srvMedico.guardar(medico, id),
+          id === undefined ? 'Datos creados' : 'Datos actualizados',
+          () => this.resetearFiltro());
       }
     });
   }
-
-  public mostrarDialogo(titulo: string, datos?: MedicoModel, info?: boolean, id?: number) {
-    const dialogRef = this.dialog.open<FrmMedico, unknown, MedicoCreateInput | false | undefined>(FrmMedico, {
-      width: '50vw',
-      maxWidth: '35rem',
-      data: {
-        title: titulo,
-        data: datos,
-        info: info
-      },
-      disableClose : true
-    });
-    dialogRef.afterClosed().subscribe((medicoCreado) => {
-      if (medicoCreado === undefined || medicoCreado === false) {
-        return;
-      }
-
-      this.srvMedico.guardar(medicoCreado, id).subscribe({
-        complete: () => {
-          this.resetearFiltro();
-          // alert(id === undefined ? 'Datos creados' : 'Datos actualizados');
-          this.dialog.open(DialogoGeneral, {
-            width: '30vw',
-            maxWidth: '20rem',
-            data: {
-              icono: 'check',
-              texto: id === undefined ? 'Datos creados' : 'Datos actualizados',
-              textoAceptar: ' Aceptar '
-            }
-          });
-          // this.alertar('check', id === undefined ? 'Datos creados' : 'Datos actualizados', ' Aceptar '); hacer así
-        },
-        error: (error) => {
-          // console.error('No se pudo guardar el médico:', error);
-          this.alertar('error', 'No se pudo guardar el médico', ' Aceptar ');
-        },
-      });
-    });
-  } //Fin de mostrarDialogo  
 
   onCreate() {
     this.buscarID.set(null);
@@ -179,14 +145,17 @@ export class MedicoComponent implements OnInit {
 
     this.srvMedico.buscarPorId(id);
   }
-  onInfo(medico: number) {
 
-    console.log('Ver cliente:', medico);
+  onInfo(medico: MedicoModel) {
+    this.mostrarDialogo('Detalle del médico', medico, true);
   }
-  onDelete(medico: number) {
-    // Implementar la lógica para eliminar el cliente
-    console.log('Eliminar cliente:', medico);
+  
+  onDelete(medico: MedicoModel) {
+    this.dialogos.confirmar(`¿Eliminar a ${medico.nombre_completo}?`, 'Eliminar',
+      () => this.dialogos.ejecutar(this.srvMedico.eliminar(medico.id!), 'Médico eliminado',
+        () => this.srvMedico.medicos.reload()));
   }
+  
   onPrint(): void {
     const columnas = ['Id', 'Nombre', 'Especialidad', 'Licencia', 'Teléfono'];
     const filas = this.dataSource().map((fila) => [

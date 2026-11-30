@@ -30,6 +30,8 @@ export class FrmMedico implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly data = inject<MedicoDialogData>(MAT_DIALOG_DATA);
   readonly isEditing = this.data.data !== undefined;
+  readonly soloLectura = this.data.info ?? false;
+  readonly medico = this.data.data;
 
   objMedico = signal<MedicoCreateInput>({
     especialidad_id: 0,
