@@ -13,7 +13,8 @@ import { CitaService } from '../../shared/services/cita-service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Observable } from 'rxjs';
-import { CitaInput, CitaModel, FiltroCitas } from '../../shared/models/cita-model';import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { CitaInput, CitaModel, FiltroCitas } from '../../shared/models/cita-model';
+import { DialogoService } from '../../shared/services/dialogo-service';
 import { FrmCita } from '../forms/frm-cita/frm-cita';
 
 const FILTRO_VACIO: FiltroCitas = {
@@ -33,6 +34,7 @@ export class CitasComponent implements OnInit {
 
   protected readonly esAdmin = computed(() => this.auth.userActualS().rol_id === Roles.Admin);
   private readonly dialog = inject(MatDialog);
+  private readonly dialogos = inject(DialogoService);
 
   protected readonly esPaciente = computed(() => this.auth.userActualS().rol_id === Roles.Paciente);
   protected readonly columnas = ['id', 'fecha_hora', 'paciente_nombre', 'medico_nombre', 'estado', 'motivo', 'acciones'];
@@ -100,41 +102,16 @@ export class CitasComponent implements OnInit {
   }
 
   protected cancelar(cita: CitaModel): void {
-    this.confirmar(`¿Cancelar la cita ${cita.id}?`, 'Sí, cancelar',
+    this.dialogos.confirmar(`¿Cancelar la cita ${cita.id}?`, 'Sí, cancelar',
       () => this.ejecutar(this.srv.cancelar(cita.id), 'Cita cancelada'));
   }
 
   protected eliminar(cita: CitaModel): void {
-    this.confirmar(`¿Eliminar la cita ${cita.id}?`, 'Eliminar',
+    this.dialogos.confirmar(`¿Eliminar la cita ${cita.id}?`, 'Eliminar',
       () => this.ejecutar(this.srv.eliminar(cita.id), 'Cita eliminada'));
   }
 
-  private confirmar(texto: string, textoAceptar: string, accion: () => void): void {
-    this.dialog.open(DialogoGeneral, {
-      data: { icono: 'warning', texto, textoAceptar, textoCancelar: 'Volver' }
-    }).afterClosed().subscribe((confirmado) => {
-      if (confirmado === true) {
-        accion();
-      }
-    });
-  }
-
-  private ejecutar(peticion: Observable<unknown>, mensaje: string): void {
-    peticion.subscribe({
-      next: () => {
-        this.recurso().reload();
-        this.avisar('check', mensaje);
-      },
-      error: (fallo: HttpErrorResponse) => {
-        const errores = fallo.error?.errors;
-        this.avisar('error', errores
-          ? Object.values(errores).join(' ')
-          : fallo.error?.error ?? 'No se pudo completar la operación.');
-      },
-    });
-  }
-
-  private avisar(icono: string, texto: string): void {
-    this.dialog.open(DialogoGeneral, { data: { icono, texto, textoAceptar: 'Aceptar' } });
-  }
+    private ejecutar(peticion: Observable<unknown>, mensaje: string): void {
+      this.dialogos.ejecutar(peticion, mensaje, () => this.recurso().reload());
+    }
 }

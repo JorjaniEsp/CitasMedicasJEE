@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>{{ esNuevo ? 'Nuevo administrador' : 'Modificar administrador' }}</h2>
+<mat-dialog-content>
+    <form id="frmAdmin" [formRoot]="frm" class="grid gap-4 py-2">
+        <mat-form-field appearance="outline">
+            <mat-label>Nombre completo</mat-label>
+            <input matInput [formField]="frm.nombre_completo">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Usuario</mat-label>
+            <input matInput autocomplete="off" [formField]="frm.username">
+        </mat-form-field>
+        @if (esNuevo) {
+        <mat-form-field appearance="outline">
+            <mat-label>Contraseña</mat-label>
+            <input matInput type="password" autocomplete="new-password"  [formField]="frm.password">
+        </mat-form-field>
+        }
+    </form>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="submit" form="frmAdmin" [disabled]="frm().invalid()">Guardar</button>
+</mat-dialog-actions>

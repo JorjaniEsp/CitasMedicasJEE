@@ -51,7 +51,8 @@ export class App {
     {label: 'Inicio', icon: 'home', route:'home', rol :[Roles.Admin, Roles.Medico, Roles.Paciente]},
     {label: 'Medicos', icon: 'group', route:'medico', rol : [Roles.Admin]},
     {label: 'Pacientes', icon: 'person', route:'paciente', rol :[Roles.Admin]},
-    {label: 'Citas', icon: 'calendar_month', route:'cita', rol :[Roles.Admin, Roles.Medico, Roles.Paciente]}
+    {label: 'Citas', icon: 'calendar_month', route:'cita', rol :[Roles.Admin, Roles.Medico, Roles.Paciente]},
+    {label: 'Administradores', icon: 'admin_panel_settings', route:'admin', rol :[Roles.Admin]}
   ]);
   loggout(){
     this.authService.loggout();

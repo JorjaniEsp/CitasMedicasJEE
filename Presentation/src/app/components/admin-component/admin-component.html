@@ -1,1 +1,48 @@
-<p>admin-component works!</p>
+<mat-card appearance="outlined" class="p-4">
+    <mat-card-header>
+        <mat-card-title>Administradores</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="overflow-x-auto">
+        <div class="flex gap-3 mt-3 items-center">
+        <mat-form-field>
+            <mat-label>Nombre</mat-label>
+            <input matInput #filtro (input)="buscar(filtro.value)">
+        </mat-form-field>
+        <button matButton="filled" (click)="abrirFormulario()">Nuevo administrador</button>
+        </div>
+
+        @if (srv.admins.error()) { <p class="text-red-700">No se pudieron cargar los administradores.</p> }
+        @if (srv.admins.isLoading()) { <p>Cargando...</p> }
+
+        <table mat-table [dataSource]="admins()">
+        <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef>Id</th>
+            <td mat-cell *matCellDef="let admin">{{ admin.id }}</td>
+        </ng-container>
+        <ng-container matColumnDef="nombre_completo">
+            <th mat-header-cell *matHeaderCellDef>Nombre completo</th>
+            <td mat-cell *matCellDef="let admin">{{ admin.nombre_completo }}</td>
+        </ng-container>
+        <ng-container matColumnDef="username">
+            <th mat-header-cell *matHeaderCellDef>Usuario</th>
+            <td mat-cell *matCellDef="let admin">{{ admin.username }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef>Acciones</th>
+            <td mat-cell *matCellDef="let admin" class="whitespace-nowrap">
+            <button matIconButton title="Modificar" (click)="abrirFormulario(admin)"><mat-icon>edit</mat-icon></button>
+            @if (!esPropio(admin)) {
+                <button matIconButton title="Eliminar" (click)="eliminar(admin)"><mat-icon>delete</mat-icon></button>
+            }
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas;"></tr>
+        </table>
+
+        <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10, 20]" (page)="onPage($event)">
+        </mat-paginator>
+    </mat-card-content>
+</mat-card>

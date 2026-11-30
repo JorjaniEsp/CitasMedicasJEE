@@ -19,10 +19,15 @@ export const routes: Routes = [
         .then(m => m.MedicoComponent)
     },
     { path: 'paciente',
-        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico]},  //Solo admin y medico
+        canActivate: [authGuard], data: {roles: [Roles.Admin]},  //Solo admin
         loadComponent: () => import('./components/paciente-component/paciente-component')
         .then(m => m.PacienteComponent)
     },    
+    { path: 'admin',
+        canActivate: [authGuard], data: {roles: [Roles.Admin]},
+        loadComponent: () => import('./components/admin-component/admin-component')
+        .then(m => m.AdminComponent)
+    },
     { path: '403', loadComponent: () => import ('./components/error403-component/error403-component')
         .then(m => m.Error403Component)
     },
