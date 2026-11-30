@@ -8,7 +8,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
 class Paciente {
-  
 
     public function __construct(private ContainerInterface $container) {
         
@@ -178,6 +177,14 @@ class Paciente {
 /*             var_dump($data); // Debugging line to inspect the parsed body data
             die(); // Stop execution for debugging purposes */
 
+            if (isset($data['cedula'])) {
+                $cedula = trim((string) $data['cedula']);
+                if ($cedula === '' || mb_strlen($cedula) > 20) {
+                    return $this->json($response, ['error' => 'Cédula inválida.'], 422);
+                }
+                $paciente->cedula = $cedula;
+            }
+
             if (isset($data['nombre_completo'])) {
                 $fullName = trim((string) $data['nombre_completo']);
                 if ($fullName === '' || mb_strlen($fullName) > 150) {
@@ -200,7 +207,14 @@ class Paciente {
                 $paciente->fecha_nacimiento = $birth_date;
             }
 
-            $paciente->save();
+            try {
+                $paciente->save();
+            } catch (QueryException $exception) {
+                if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
+                    return $this->json($response, ['error' => 'La cédula ya está registrada.'], 409);
+                }
+                throw $exception;
+            }
 
             return $this->json($response, ['data' => $paciente->toArray()], 200);
         }
@@ -215,28 +229,24 @@ class Paciente {
                 return $this->json($response, ['error' => 'Paciente no encontrado.'], 404);
             }
 
-            // Verificar si el paciente tiene citas asignadas
-            $citasCount = $eloquent->table('citas')
+            $tieneProgramadas = $eloquent->table('citas')
                 ->where('paciente_id', $paciente->id)
-                ->count();
+                ->where('estado', 'Programada')
+                ->exists();
 
-            if ($citasCount > 0) {
-                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas asignadas.'], 409);
+            if ($tieneProgramadas) {
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas programadas.'], 409);
             }
 
-            $eloquent->connection()->transaction(static function () use ($paciente): void {
-                // Obtener el ID del usuario asociado antes de eliminar el paciente
+            $eloquent->connection()->transaction(static function () use ($eloquent, $paciente): void {
+                // Las citas completadas o canceladas se borran primero por la llave foránea
+                $eloquent->table('citas')->where('paciente_id', $paciente->id)->delete();
+
                 $usuarioId = $paciente->usuario_id;
-                
-                // Eliminar el paciente
                 $paciente->delete();
-                
-                // Eliminar el usuario relacionado
+
                 if ($usuarioId !== null) {
-                    $usuario = User::find($usuarioId);
-                    if ($usuario !== null) {
-                        $usuario->delete();
-                    }
+                    User::find($usuarioId)?->delete();
                 }
             });
 

@@ -162,8 +162,8 @@ INSERT INTO medicos (id, usuario_id, especialidad_id, nombre_completo, licencia,
 (1, 2, 1, 'Medico de Prueba', 'LIC-001', '8888-0001');
 
 INSERT INTO pacientes (id, usuario_id, cedula, nombre_completo, fecha_nacimiento, telefono) VALUES
-(1, 3, '1-1111-1111', 'Paciente Uno', '2000-01-15', '8888-0002'),
-(2, 4, '2-2222-2222', 'Paciente Dos', '1995-06-20', '8888-0003');
+(1, 3, '111111111', 'Paciente Uno', '2000-01-15', '8888-0002'),
+(2, 4, '222222222', 'Paciente Dos', '1995-06-20', '8888-0003');
 
 INSERT INTO citas (paciente_id, medico_id, fecha_hora, estado, motivo) VALUES
 (1, 1, NOW() + INTERVAL 5 DAY,   'Programada', 'Control general'),

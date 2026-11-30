@@ -23,8 +23,8 @@ final class PacienteValidator {
                 'mensaje' => 'El nombre completo es obligatorio y debe tener entre 11 y 150 caracteres, solo letras y espacios.',
             ],
             'fecha_nacimiento' => [
-                'regla' => v::date()->notBlank(),
-                'mensaje' => 'La fecha de nacimiento es obligatoria y debe tener un formato válido.',
+                'regla' => v::date()->lessThanOrEqual(date('Y-m-d')),
+                'mensaje' => 'La fecha de nacimiento es obligatoria, con formato válido y no puede ser futura.',
             ],
             'username' => [
                 'regla' => v::stringType()
@@ -49,13 +49,18 @@ final class PacienteValidator {
         ];
     }
 
-    public function validate(array $data): array {
+    public function validate(array $data, bool $esNuevo = true): array {
         $errores = [];
 
         foreach ($this->reglas() as $campo => $config) {
             $valor = $data[$campo] ?? null;
             $regla = $config['regla'];
             $mensaje = $config['mensaje'];
+
+            if (!$esNuevo && ($campo === 'username' || $campo === 'password')) {
+                continue; // Al modificar no se cambian las credenciales
+            }
+
             if ($campo === 'telefono' && ($valor === null || $valor === "")) {
                 continue; // Permitir que el campo teléfono sea opcional
             }
