@@ -47,4 +47,9 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->put('/{id:[0-9]+}', Administrador::class . ':update');
         $endpoint->delete('/{id:[0-9]+}', Administrador::class . ':delete');
     })->add(new RoleMiddleware([1]));
+
+    $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->patch('/password', Usuario::class . ':changePassword')->add(new RoleMiddleware([1, 2, 3]));
+        $endpoint->patch('/reset-password/{id:[0-9]+}', Usuario::class . ':resetPassword')->add(new RoleMiddleware([1]));
+    });
 });

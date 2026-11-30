@@ -13,3 +13,6 @@
 - La contraseña no se cambia al modificar, corresponde a RF-05.
 - Un paciente con citas programadas no se puede eliminar. Si no tiene, se eliminan también sus citas completadas y canceladas.
 - Al modificar un paciente no se cambian el usuario ni la contraseña.
+- La contraseña nueva o temporal tiene de 8 a 64 caracteres.
+- El admin no puede resetear su propia contraseña; debe usar la opción de cambiarla.
+- En Data, el cambio de contraseña es PATCH /api/usuarios/password/{id}; Business toma el id del token.

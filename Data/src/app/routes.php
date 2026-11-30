@@ -58,4 +58,9 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->put('/{id}', Administrador::class . ':update');
         $endpoint->delete('/{id}', Administrador::class . ':delete');
     });
+
+    $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->patch('/password/{id:[0-9]+}', Usuario::class . ':changePassword');
+        $endpoint->patch('/reset-password/{id:[0-9]+}', Usuario::class . ':resetPassword');
+    });
 });
