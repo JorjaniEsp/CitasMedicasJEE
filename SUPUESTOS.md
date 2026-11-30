@@ -16,3 +16,9 @@
 - La contraseña nueva o temporal tiene de 8 a 64 caracteres.
 - El admin no puede resetear su propia contraseña; debe usar la opción de cambiarla.
 - En Data, el cambio de contraseña es PATCH /api/usuarios/password/{id}; Business toma el id del token.
+
+
+## Ajustes a los endpoints de pacientes (RF-04 CA-3)
+- Al modificar un paciente ahora se guarda la cédula, si ya pertenece a otro, se devuelve 409.
+- Business valida los datos también al modificar, no solo al crear.
+- La fecha de nacimiento no puede ser futura.
