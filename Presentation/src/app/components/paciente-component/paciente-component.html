@@ -1,1 +1,55 @@
-<p>paciente-component works!</p>
+<mat-card appearance="outlined" class="p-4">
+    <mat-card-header>
+        <mat-card-title>Pacientes</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="overflow-x-auto">
+        <div class="flex flex-wrap gap-3 mt-3 items-center">
+        <mat-form-field>
+            <mat-label>Nombre</mat-label>
+            <input matInput #fNombre (input)="buscar(fNombre.value, fCedula.value)">
+        </mat-form-field>
+        <mat-form-field>
+            <mat-label>Cédula</mat-label>
+            <input matInput #fCedula (input)="buscar(fNombre.value, fCedula.value)">
+        </mat-form-field>
+        <button matButton="filled" (click)="abrirFormulario()">Nuevo paciente</button>
+        </div>
+
+        @if (srv.pacientes.error()) { <p class="text-red-700">No se pudieron cargar los pacientes.</p> }
+        @if (srv.pacientes.isLoading()) { <p>Cargando...</p> }
+
+        <table mat-table [dataSource]="pacientes()">
+        <ng-container matColumnDef="cedula">
+            <th mat-header-cell *matHeaderCellDef>Cédula</th>
+            <td mat-cell *matCellDef="let paciente">{{ paciente.cedula }}</td>
+        </ng-container>
+        <ng-container matColumnDef="nombre_completo">
+            <th mat-header-cell *matHeaderCellDef>Nombre completo</th>
+            <td mat-cell *matCellDef="let paciente">{{ paciente.nombre_completo }}</td>
+        </ng-container>
+        <ng-container matColumnDef="fecha_nacimiento">
+            <th mat-header-cell *matHeaderCellDef>Nacimiento</th>
+            <td mat-cell *matCellDef="let paciente">{{ paciente.fecha_nacimiento.slice(0, 10) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="telefono">
+            <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+            <td mat-cell *matCellDef="let paciente">{{ paciente.telefono }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef>Acciones</th>
+            <td mat-cell *matCellDef="let paciente" class="whitespace-nowrap">
+            <button matIconButton title="Ver detalle" (click)="verDetalle(paciente)"><mat-icon>visibility</mat-icon></button>
+            <button matIconButton title="Modificar" (click)="abrirFormulario(paciente)"><mat-icon>edit</mat-icon></button>
+            <button matIconButton title="Eliminar" (click)="eliminar(paciente)"><mat-icon>delete</mat-icon></button>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas;"></tr>
+        </table>
+
+        <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10, 20]" (page)="onPage($event)">
+        </mat-paginator>
+    </mat-card-content>
+</mat-card>

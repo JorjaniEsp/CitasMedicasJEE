@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+<mat-dialog-content>
+    @if (soloLectura) {
+        <p><strong>Cédula:</strong> {{ paciente?.cedula }}</p>
+        <p><strong>Nombre:</strong> {{ paciente?.nombre_completo }}</p>
+        <p><strong>Fecha de nacimiento:</strong> {{ paciente?.fecha_nacimiento?.slice(0, 10) }}</p>
+        <p><strong>Teléfono:</strong> {{ paciente?.telefono || 'No registrado' }}</p>
+    } @else {
+        <form id="frmPaciente" [formRoot]="frm" class="grid gap-4 py-2">
+        <mat-form-field appearance="outline">
+            <mat-label>Cédula</mat-label>
+            <input matInput [formField]="frm.cedula">
+            <mat-error>{{ frm.cedula().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Nombre completo</mat-label>
+            <input matInput [formField]="frm.nombre_completo">
+            <mat-error>{{ frm.nombre_completo().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Fecha de nacimiento</mat-label>
+            <input matInput type="date" [formField]="frm.fecha_nacimiento">
+            <mat-error>{{ frm.fecha_nacimiento().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Teléfono (opcional)</mat-label>
+            <input matInput placeholder="8888-8888" [formField]="frm.telefono">
+            <mat-error>{{ frm.telefono().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
+        @if (esNuevo) {
+            <mat-form-field appearance="outline">
+            <mat-label>Usuario</mat-label>
+            <input matInput autocomplete="off" [formField]="frm.username">
+            <mat-error>{{ frm.username().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+            <mat-label>Contraseña</mat-label>
+            <input matInput type="password" autocomplete="new-password" [formField]="frm.password">
+            <mat-error>{{ frm.password().errors()[0]?.message }}</mat-error>
+            </mat-form-field>
+        }
+        </form>
+    }
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>{{ soloLectura ? 'Cerrar' : 'Cancelar' }}</button>
+    @if (!soloLectura) {
+        <button mat-flat-button type="submit" form="frmPaciente" [disabled]="frm().invalid()">Guardar</button>
+    }
+</mat-dialog-actions>
